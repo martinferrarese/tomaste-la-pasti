@@ -12,10 +12,11 @@ export async function procesarRecordatorios(
 ): Promise<Notificacion[]> {
   const hoy = hoyEnZona(ahora);
   const ayer = ayerEnZona(ahora);
-  const [config, tomas, enviadas] = await Promise.all([
+  const [config, tomas, enviadas, inicios] = await Promise.all([
     repo.obtenerConfiguracion(),
     repo.tomasDe([hoy, ayer]),
     repo.notificacionesEnviadas([hoy, ayer]),
+    repo.iniciosDeBlisters(),
   ]);
 
   const pendientes = evaluarNotificaciones({
@@ -24,6 +25,7 @@ export async function procesarRecordatorios(
     hayTomaHoy: tomas.some((t) => t.fecha === hoy),
     hayTomaAyer: tomas.some((t) => t.fecha === ayer),
     enviadas,
+    inicios,
   });
   if (pendientes.length === 0) return [];
 
@@ -32,9 +34,11 @@ export async function procesarRecordatorios(
 
   const enviadasAhora: Notificacion[] = [];
   for (const notificacion of pendientes) {
+    const sinCrear = notificacion.tipo === 'blister-nuevo' && !inicios.includes(hoy);
+    const mensaje = MENSAJES[sinCrear ? 'blister-nuevo-sin-crear' : notificacion.tipo];
     const { exitosos } = await enviarATodas(
       suscripciones,
-      MENSAJES[notificacion.tipo],
+      mensaje,
       enviar,
       (endpoint) => repo.borrarSuscripcion(endpoint),
     );

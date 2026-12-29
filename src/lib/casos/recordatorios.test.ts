@@ -63,4 +63,36 @@ describe('procesarRecordatorios', () => {
     expect(await procesarRecordatorios(repo, enviar, a_las('23:05'))).toEqual([]);
     expect(repo.enviadas).toEqual([]);
   });
+
+  describe('avisos de blister', () => {
+    const el = (fecha: string, hora: string) => new Date(`${fecha}T${hora}:00-03:00`);
+
+    beforeEach(async () => {
+      await repo.crearBlister('2027-03-07');
+      await repo.insertarToma('2027-03-27', el('2027-03-27', '22:00'));
+      await repo.insertarToma('2027-04-03', el('2027-04-03', '22:00'));
+    });
+
+    it('envía el de la caja', async () => {
+      await procesarRecordatorios(repo, enviar, el('2027-03-28', '09:00'));
+      expect(enviar.mock.calls.map((c) => c[1])).toEqual([JSON.stringify(MENSAJES.caja)]);
+    });
+
+    it('invita a crear el blister si falta, y no repite cuando lo crean', async () => {
+      await procesarRecordatorios(repo, enviar, el('2027-04-04', '09:00'));
+      await repo.crearBlister('2027-04-04');
+      await procesarRecordatorios(repo, enviar, el('2027-04-04', '09:05'));
+      expect(enviar.mock.calls.map((c) => c[1])).toEqual([
+        JSON.stringify(MENSAJES['blister-nuevo-sin-crear']),
+      ]);
+    });
+
+    it('avisa que empieza si ya está creado', async () => {
+      await repo.crearBlister('2027-04-04');
+      await procesarRecordatorios(repo, enviar, el('2027-04-04', '09:00'));
+      expect(enviar.mock.calls.map((c) => c[1])).toEqual([
+        JSON.stringify(MENSAJES['blister-nuevo']),
+      ]);
+    });
+  });
 });

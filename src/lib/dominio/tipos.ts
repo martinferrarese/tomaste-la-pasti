@@ -1,4 +1,4 @@
-export type TipoNotificacion = 'recordatorio' | 'atrasado';
+export type TipoNotificacion = 'recordatorio' | 'atrasado' | 'caja' | 'blister-nuevo';
 
 export interface Notificacion {
   tipo: TipoNotificacion;
