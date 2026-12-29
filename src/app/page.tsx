@@ -4,8 +4,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import type { Estado } from '@/lib/casos/tomas';
-import { formatearFechaLarga, formatearHora } from '@/lib/dominio/fechas';
-import type { Dia } from '@/lib/dominio/tipos';
+import { formatearFechaLarga } from '@/lib/dominio/fechas';
+import { VistaBlister } from './blister';
+import { NuevoBlister } from './nuevo-blister';
+
+const enFrase = (fecha: string) => formatearFechaLarga(fecha).toLowerCase();
 
 export default function Hoy() {
   const [estado, setEstado] = useState<Estado | null>(null);
@@ -30,24 +33,36 @@ export default function Hoy() {
   );
 
   const cargar = useCallback(
-    () => fetch('/api/estado').then(aplicarRespuesta),
+    () =>
+      fetch('/api/estado')
+        .then(aplicarRespuesta)
+        .catch(() => setError('No se pudo cargar el estado.')),
     [aplicarRespuesta],
   );
 
   useEffect(() => {
     void cargar();
+    const alVolver = () => {
+      if (document.visibilityState === 'visible') void cargar();
+    };
+    document.addEventListener('visibilitychange', alVolver);
+    return () => document.removeEventListener('visibilitychange', alVolver);
   }, [cargar]);
 
-  async function cambiar(dia: Dia, metodo: 'POST' | 'DELETE') {
-    if (metodo === 'DELETE' && !confirm(`¿Seguro que querés desmarcar el día de ${dia}?`)) return;
+  async function guardar(url: string, metodo: 'POST' | 'DELETE', datos: object) {
     setOcupado(true);
     setError(null);
     try {
-      const respuesta = await fetch('/api/tomas', {
+      const respuesta = await fetch(url, {
         method: metodo,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dia }),
+        body: JSON.stringify(datos),
       });
+      if (respuesta.status === 400) {
+        setError((await respuesta.json()).error);
+        await cargar();
+        return;
+      }
       if (!respuesta.ok) throw new Error();
       setEstado(await respuesta.json());
     } catch {
@@ -58,6 +73,8 @@ export default function Hoy() {
     }
   }
 
+  const ayer = estado?.ayerSinAnotar;
+
   return (
     <main className="contenedor">
       <header className="encabezado">
@@ -67,45 +84,61 @@ export default function Hoy() {
         </Link>
       </header>
 
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
       {!estado && !error && <p className="fecha">Cargando…</p>}
 
       {estado && (
         <>
-          <p className="fecha">{formatearFechaLarga(estado.hoy.fecha)}</p>
+          <p className="fecha">{formatearFechaLarga(estado.hoy)}</p>
 
-          <section className="tarjeta">
-            {estado.hoy.toma ? (
-              <>
-                <p className="tomada">✅ Tomada</p>
-                <p className="detalle">Anotada a las {formatearHora(estado.hoy.toma.marcadaAt)}</p>
-                <button className="boton-texto" disabled={ocupado} onClick={() => cambiar('hoy', 'DELETE')}>
-                  Deshacer
-                </button>
-              </>
-            ) : (
-              <button className="boton-principal" disabled={ocupado} onClick={() => cambiar('hoy', 'POST')}>
-                Marcar como tomada
+          {ayer && !ayer.enBlisterAnterior && (
+            <p className="tarjeta aviso">
+              Ayer no se anotó la {ayer.numero}. Tocala para anotarla.
+            </p>
+          )}
+          {ayer?.enBlisterAnterior && (
+            <section className="tarjeta aviso">
+              <p>Ayer no se anotó la {ayer.numero}.</p>
+              <button
+                className="boton-secundario"
+                disabled={ocupado}
+                onClick={() => guardar('/api/tomas', 'POST', { fecha: ayer.fecha })}
+              >
+                Anotar la {ayer.numero} de ayer
               </button>
-            )}
-          </section>
+            </section>
+          )}
 
-          {estado.ayer.visible &&
-            (estado.ayer.toma ? (
-              <section className="tarjeta">
-                <p className="detalle">Ayer: ✅ Tomada</p>
-                <button className="boton-texto" disabled={ocupado} onClick={() => cambiar('ayer', 'DELETE')}>
-                  Deshacer
-                </button>
-              </section>
-            ) : (
-              <section className="tarjeta aviso">
-                <p>⚠️ Ayer no se anotó</p>
-                <button className="boton-secundario" disabled={ocupado} onClick={() => cambiar('ayer', 'POST')}>
-                  La tomó ayer, me olvidé de anotar
-                </button>
-              </section>
-            ))}
+          {estado.blister && (
+            <>
+              <VistaBlister
+                blister={estado.blister}
+                ocupado={ocupado}
+                alTocar={(p) =>
+                  guardar('/api/tomas', p.estado === 'tomada' ? 'DELETE' : 'POST', {
+                    fecha: p.fecha,
+                  })
+                }
+              />
+              <p className="blister-fin">Termina el {enFrase(estado.blister.fin)}</p>
+            </>
+          )}
+
+          {estado.proximo && (
+            <p className="blister-fin">El próximo empieza el {enFrase(estado.proximo)}</p>
+          )}
+          {estado.inicioSugerido && (
+            <NuevoBlister
+              key={estado.inicioSugerido}
+              sugerido={estado.inicioSugerido}
+              ocupado={ocupado}
+              alEmpezar={(inicio) => guardar('/api/blisters', 'POST', { inicio })}
+            />
+          )}
         </>
       )}
     </main>

@@ -1,5 +1,3 @@
-export type Dia = 'hoy' | 'ayer';
-
 export type TipoNotificacion = 'recordatorio' | 'atrasado';
 
 export interface Notificacion {
