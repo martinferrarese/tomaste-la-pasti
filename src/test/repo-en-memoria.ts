@@ -15,12 +15,25 @@ export class RepoEnMemoria implements Repositorio {
   };
   subs: { userId: string; suscripcion: SuscripcionPush }[] = [];
   enviadas: Notificacion[] = [];
+  inicios: string[] = [];
 
   async tomasDe(fechas: string[]) {
     return fechas.flatMap((f) => {
       const t = this.tomas.get(f);
       return t ? [t] : [];
     });
+  }
+
+  async tomasEntre(desde: string, hasta: string) {
+    return [...this.tomas.values()].filter((t) => t.fecha >= desde && t.fecha <= hasta);
+  }
+
+  async iniciosDeBlisters() {
+    return [...this.inicios];
+  }
+
+  async crearBlister(inicio: string) {
+    if (!this.inicios.includes(inicio)) this.inicios.push(inicio);
   }
 
   async insertarToma(fecha: string, ahora: Date) {

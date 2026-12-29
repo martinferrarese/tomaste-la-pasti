@@ -17,6 +17,29 @@ export function crearRepositorioSupabase(): Repositorio {
       return (data ?? []).map((r) => ({ fecha: r.fecha as string, marcadaAt: r.marcada_at as string }));
     },
 
+    async tomasEntre(desde, hasta) {
+      const { data, error } = await db
+        .from('tomas')
+        .select('fecha, marcada_at')
+        .gte('fecha', desde)
+        .lte('fecha', hasta);
+      verificar(error);
+      return (data ?? []).map((r) => ({ fecha: r.fecha as string, marcadaAt: r.marcada_at as string }));
+    },
+
+    async iniciosDeBlisters() {
+      const { data, error } = await db.from('blisters').select('inicio');
+      verificar(error);
+      return (data ?? []).map((r) => r.inicio as string);
+    },
+
+    async crearBlister(inicio) {
+      const { error } = await db
+        .from('blisters')
+        .upsert({ inicio }, { onConflict: 'inicio', ignoreDuplicates: true });
+      verificar(error);
+    },
+
     async insertarToma(fecha, ahora) {
       const { error } = await db
         .from('tomas')
