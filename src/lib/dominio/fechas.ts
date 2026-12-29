@@ -25,10 +25,20 @@ export function horaEnZona(ahora: Date): string {
   return partesEnZona(ahora).hora;
 }
 
-export function diaAnterior(fecha: string): string {
+export function sumarDias(fecha: string, dias: number): string {
   const d = new Date(`${fecha}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - 1);
+  d.setUTCDate(d.getUTCDate() + dias);
   return d.toISOString().slice(0, 10);
+}
+
+export function diaAnterior(fecha: string): string {
+  return sumarDias(fecha, -1);
+}
+
+export function esFechaValida(valor: unknown): valor is string {
+  if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+  const d = new Date(`${valor}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === valor;
 }
 
 export function ayerEnZona(ahora: Date): string {

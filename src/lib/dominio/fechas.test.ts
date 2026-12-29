@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   ayerEnZona,
   diaAnterior,
+  esFechaValida,
   esHoraValida,
   formatearFechaLarga,
   formatearHora,
   horaEnZona,
   hoyEnZona,
   normalizarHora,
+  sumarDias,
 } from './fechas';
 
 describe('fechas en zona Argentina', () => {
@@ -57,5 +59,21 @@ describe('formatos para pantalla', () => {
 
   it('formatea la hora de un instante en zona Argentina', () => {
     expect(formatearHora('2026-12-21T02:12:00Z')).toBe('23:12');
+  });
+});
+
+describe('operaciones con fechas', () => {
+  it('suma y resta días cruzando meses y años', () => {
+    expect(sumarDias('2027-12-31', 1)).toBe('2028-01-01');
+    expect(sumarDias('2027-03-01', -1)).toBe('2027-02-28');
+    expect(sumarDias('2027-03-07', 0)).toBe('2027-03-07');
+  });
+
+  it('valida fechas reales con formato YYYY-MM-DD', () => {
+    expect(esFechaValida('2028-02-29')).toBe(true);
+    expect(esFechaValida('2027-02-29')).toBe(false);
+    expect(esFechaValida('2027-13-01')).toBe(false);
+    expect(esFechaValida('7/3/2027')).toBe(false);
+    expect(esFechaValida(undefined)).toBe(false);
   });
 });
