@@ -13,6 +13,20 @@ describe('obtenerEstado', () => {
     repo.inicios = [INICIO];
   });
 
+  it('espera la escritura en curso antes de leer las tomas', async () => {
+    const ahora = alas20('2027-03-10');
+    const escritura = new Promise<void>((listo) => setTimeout(listo, 5)).then(() =>
+      marcarToma(repo, '2027-03-10', ahora),
+    );
+    const estado = await obtenerEstado(repo, ahora, escritura);
+    expect(estado.blister?.pastillas[3].estado).toBe('tomada');
+  });
+
+  it('si la escritura falla, falla', async () => {
+    const escritura = Promise.reject(new Error('sin base'));
+    await expect(obtenerEstado(repo, alas20('2027-03-10'), escritura)).rejects.toThrow('sin base');
+  });
+
   it('sin blisters propone empezar uno hoy', async () => {
     repo.inicios = [];
     expect(await obtenerEstado(repo, alas20('2027-03-10'))).toEqual({

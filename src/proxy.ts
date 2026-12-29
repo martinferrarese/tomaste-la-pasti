@@ -25,9 +25,7 @@ export async function proxy(request: NextRequest) {
   );
 
   // Refresca la sesión si hace falta (no quitar).
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getClaims();
 
   const ruta = request.nextUrl.pathname;
   // Los endpoints validan por su cuenta (usuarioPermitido / CRON_SECRET).
@@ -41,8 +39,8 @@ export async function proxy(request: NextRequest) {
     return redireccion;
   };
 
-  if (!user) return redirigir('/login');
-  if (!emailPermitido(user.email, process.env.ALLOWED_EMAILS)) {
+  if (!data) return redirigir('/login');
+  if (!emailPermitido(data.claims.email, process.env.ALLOWED_EMAILS)) {
     return redirigir('/login?error=sin-acceso');
   }
   return response;

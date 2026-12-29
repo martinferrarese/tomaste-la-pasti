@@ -17,10 +17,15 @@ export interface Estado {
   ayerSinAnotar: { fecha: string; numero: number; enBlisterAnterior: boolean } | null;
 }
 
-export async function obtenerEstado(repo: Repositorio, ahora: Date): Promise<Estado> {
+/** `escritura`: guardado en curso; las tomas se leen recién cuando termina. */
+export async function obtenerEstado(
+  repo: Repositorio,
+  ahora: Date,
+  escritura?: Promise<void>,
+): Promise<Estado> {
   const hoy = hoyEnZona(ahora);
   const ayer = ayerEnZona(ahora);
-  const inicios = await repo.iniciosDeBlisters();
+  const [inicios] = await Promise.all([repo.iniciosDeBlisters(), escritura]);
   const { visible, anterior, proximo } = elegirBlisters(inicios, hoy);
 
   const tomas = visible

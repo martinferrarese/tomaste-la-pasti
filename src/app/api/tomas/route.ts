@@ -13,8 +13,7 @@ async function manejar(request: NextRequest, accion: typeof marcarToma) {
   }
 
   const repo = crearRepositorioSupabase();
-  await accion(repo, fecha, ahora);
-  return NextResponse.json(await obtenerEstado(repo, ahora));
+  return NextResponse.json(await obtenerEstado(repo, ahora, accion(repo, fecha, ahora)));
 }
 
 export function POST(request: NextRequest) {
