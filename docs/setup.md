@@ -4,7 +4,7 @@ Pasos para poner la app en marcha. Se hacen una sola vez.
 
 ## 1. Supabase
 
-1. Crear un proyecto en https://supabase.com (plan Free). Región: São Paulo.
+1. Crear un proyecto en https://supabase.com (plan Free). Región: East US (North Virginia) o America, cerca de Vercel.
 2. SQL Editor → pegar y correr `supabase/migrations/0001_inicial.sql`.
 3. Project Settings → API Keys: copiar la URL del proyecto, la clave pública (`anon` o `publishable`) y la secreta (`service_role` o `secret`).
 
