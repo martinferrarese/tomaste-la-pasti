@@ -38,3 +38,12 @@ alter table public.tomas enable row level security;
 alter table public.configuracion enable row level security;
 alter table public.push_suscripciones enable row level security;
 alter table public.notificaciones_enviadas enable row level security;
+
+-- Permisos explícitos: no depender de que el proyecto exponga las tablas nuevas automáticamente.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on
+  public.tomas,
+  public.configuracion,
+  public.push_suscripciones,
+  public.notificaciones_enviadas
+to service_role;
