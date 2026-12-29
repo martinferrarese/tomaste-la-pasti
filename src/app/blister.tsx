@@ -12,11 +12,10 @@ const SIMBOLO = { tomada: '✓', 'sin-anotar': '!', pendiente: '' } as const;
 
 interface Props {
   blister: Blister;
-  ocupado: boolean;
   alTocar: (pastilla: Pastilla) => void;
 }
 
-export function VistaBlister({ blister, ocupado, alTocar }: Props) {
+export function VistaBlister({ blister, alTocar }: Props) {
   return (
     <section className="blister" aria-label="Blister">
       {blister.dias.map((dia) => (
@@ -36,7 +35,7 @@ export function VistaBlister({ blister, ocupado, alTocar }: Props) {
               </span>
             </>
           )}
-          <Celda pastilla={p} ocupado={ocupado} alTocar={alTocar} />
+          <Celda pastilla={p} alTocar={alTocar} />
           {p.numero % 7 === 0 && p.numero < 28 && (
             <span className="blister-retorno" aria-hidden="true" />
           )}
@@ -46,7 +45,7 @@ export function VistaBlister({ blister, ocupado, alTocar }: Props) {
   );
 }
 
-function Celda({ pastilla: p, ocupado, alTocar }: Omit<Props, 'blister'> & { pastilla: Pastilla }) {
+function Celda({ pastilla: p, alTocar }: Omit<Props, 'blister'> & { pastilla: Pastilla }) {
   const clases = ['pastilla', p.activa ? 'activa' : 'placebo', p.estado, p.esHoy && 'hoy']
     .filter(Boolean)
     .join(' ');
@@ -59,7 +58,6 @@ function Celda({ pastilla: p, ocupado, alTocar }: Omit<Props, 'blister'> & { pas
       {p.tocable ? (
         <button
           className={clases}
-          disabled={ocupado}
           aria-label={etiqueta}
           aria-pressed={p.estado === 'tomada'}
           onClick={() => alTocar(p)}

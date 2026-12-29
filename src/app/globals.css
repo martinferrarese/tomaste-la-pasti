@@ -31,7 +31,7 @@ body {
 .aviso { border-left: 4px solid var(--alerta); }
 .aviso p { margin: 0 0 12px; font-weight: 600; color: var(--alerta); }
 
-button { font: inherit; cursor: pointer; border: none; border-radius: 12px; }
+button { font: inherit; cursor: pointer; touch-action: manipulation; border: none; border-radius: 12px; }
 button:disabled { opacity: 0.6; cursor: default; }
 .boton-principal { width: 100%; padding: 18px; background: var(--rosa); color: #fff; font-size: 1.2rem; font-weight: 600; }
 .boton-secundario { width: 100%; padding: 14px; background: var(--rosa-claro); color: var(--texto); }
@@ -76,3 +76,4 @@ button:disabled { opacity: 0.6; cursor: default; }
 .pastilla.placebo { background: #fff; border-color: #a9abb2; color: var(--alerta); }
 .pastilla.tomada { background: #e9eaed; border: 1.5px dashed #85878f; color: #444; }
 .pastilla.hoy { outline: 3px solid var(--texto); outline-offset: 2px; }
+.guardando { min-height: 1.2em; margin: 8px 0 0; font-size: 0.85rem; line-height: 1.2; text-align: center; color: var(--gris); }

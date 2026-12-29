@@ -23,7 +23,7 @@
 | `src/lib/casos/tomas.ts` y test, `src/app/api/tomas/route.ts` | Guardar y leer en paralelo |
 | `src/lib/auth.ts`, `src/proxy.ts` | `getClaims()` |
 | `vercel.json`, `docs/setup.md` | Región |
-| `src/app/usar-estado.ts` | Nuevo: hook con la red y los errores |
+| `src/app/use-estado.ts` | Nuevo: hook con la red y los errores |
 | `src/app/page.tsx`, `blister.tsx`, `globals.css` | Pantalla |
 
 ---
@@ -345,7 +345,7 @@ export function crearGuardado({ enviar, alCambiar, alConfirmar, alFallar }: Opci
 
 Antes de escribir, leer `node_modules/next/dist/docs/` sobre componentes de cliente y navegación.
 
-- [ ] **Paso 1: `src/app/usar-estado.ts`**
+- [ ] **Paso 1: `src/app/use-estado.ts`**
 
 ```ts
 'use client';
@@ -385,7 +385,7 @@ interface Acciones {
   empezarBlister: (inicio: string) => Promise<void>;
 }
 
-export function usarEstado() {
+export function useEstado() {
   const router = useRouter();
   const [confirmado, setConfirmado] = useState<Estado | null>(null);
   const [toques, setToques] = useState<Toques>({});
@@ -483,7 +483,7 @@ export function usarEstado() {
 - [ ] **Paso 2: `page.tsx`**: quitar los `useState`, `useCallback`, `useEffect`, `aplicarRespuesta`, `cargar` y `guardar`, con sus imports, y usar
 
 ```tsx
-  const { estado, error, guardando, ocupado, tocar, empezarBlister } = usarEstado();
+  const { estado, error, guardando, ocupado, tocar, empezarBlister } = useEstado();
 ```
 
 - Botón de la 28: sin `disabled`, `onClick={() => tocar(ayer.fecha, true)}`.

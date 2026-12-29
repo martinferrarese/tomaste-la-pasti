@@ -53,7 +53,7 @@ Lo que se ve es el último estado del servidor con los toques sin confirmar apli
 
 - `src/lib/casos/estado-optimista.ts`: función pura que aplica los toques sin confirmar a un `Estado`.
 - `src/lib/casos/guardado.ts`: cola de toques, sin React. Recibe la función que envía y avisa los cambios.
-- `src/app/usar-estado.ts`: hook que une las dos piezas con la red. `page.tsx`, `blister.tsx` y `nuevo-blister.tsx` solo dibujan.
+- `src/app/use-estado.ts`: hook que une las dos piezas con la red. `page.tsx`, `blister.tsx` y `nuevo-blister.tsx` solo dibujan.
 - `src/lib/casos/tomas.ts` y `src/app/api/tomas/route.ts`: guardar y leer en paralelo.
 
 ## Tests
